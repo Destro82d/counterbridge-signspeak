@@ -220,3 +220,13 @@ footer {
   list-style: none; margin: 0; padding: 0.6rem 0 0;
   border-top: 1px dashed var(--border); font-weight: 600; }
 @media (max-width: 860px) { .try-strip { margin: 1rem 1rem 0; } }
+
+.hint-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0; }
+.hint-chip { min-height: 48px; padding: 0.5rem 0.9rem; border-radius: 999px; }
+.confirm-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;
+  margin: 0.6rem 0; padding: 0.7rem; border: 2px dashed var(--border);
+  border-radius: var(--radius); }
+.confirm-row[hidden] { display: none; }
+.confirm-row p { flex-basis: 100%; margin: 0; font-weight: 600; }
+.confirm-row button { min-height: 48px; padding: 0.6rem 1rem; font-weight: 700; }
+#confirm-yes { background: var(--ok); border-color: #0d4d20; color: #fff; }

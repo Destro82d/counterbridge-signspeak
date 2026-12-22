@@ -310,12 +310,22 @@ $("translate-btn").addEventListener("click", async () => {
     });
     $("translate-result").hidden = false;
     $("translate-text").textContent = data.text;
+    /* Measured 2026-12-23 roundtrip (10 counter phrases): reported
+       confidence did NOT track correctness — a wrong translation scored
+       93%, an exact one 51%. So never present it as a correctness score:
+       show it plainly, always ask the customer to confirm, and flag only
+       very low confidence as a reason to re-sign. */
     $("translate-confidence").textContent =
       data.confidence == null || !Number.isFinite(data.confidence)
         ? (data.mock ? "Mock result — no real translation happened."
-                     : "Confidence not reported for this clip.")
-        : `Translation confidence: ${Math.round(data.confidence * 100)}%. ` +
-          "If it looks wrong, sign again more slowly.";
+                     : "Please check the text above is what was signed.")
+        : data.confidence < 0.7
+          ? `Low recognition confidence (${Math.round(data.confidence * 100)}%) — ` +
+            "please confirm below, or sign again more slowly with hands and face in frame."
+          : "Please confirm below that this is what was signed — " +
+            "recognition can be wrong even when it sounds sure.";
+    $("confirm-row").hidden = !!data.mock;
+    $("confirm-note").textContent = "";
     const audio = $("translate-audio");
     if (data.audio_url) {
       audio.src = data.audio_url;
@@ -346,6 +356,30 @@ $("translate-btn").addEventListener("click", async () => {
 $("reply-input").addEventListener("input", () => {
   $("reply-count").textContent = String($("reply-input").value.length);
 });
+/* Context hint chips: one tap sets the translator context. */
+document.querySelectorAll(".hint-chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $("hint-input").value = btn.dataset.hint || "";
+    announce(`Context set: ${btn.textContent.trim()}. Now translate your signing.`);
+  });
+});
+
+/* Confirm-back recovery: the customer, not the confidence score, is the
+   ground truth (measured 2026-12-23: confidence did not track errors). */
+$("confirm-yes").addEventListener("click", () => {
+  $("confirm-row").hidden = true;
+  $("confirm-note").textContent = "✓ Confirmed by customer. Staff can reply below.";
+  announce("Customer confirmed the translation.");
+});
+$("confirm-no").addEventListener("click", () => {
+  $("confirm-row").hidden = true;
+  $("confirm-note").textContent =
+    "Not right — please sign again, slower, one request at a time. " +
+    "Adding context above (coffee, pharmacy, payment) helps.";
+  announce("Customer says that was not right. Please sign again.");
+  $("hint-input").focus();
+});
+
 document.querySelectorAll(".phrase").forEach((btn) => {
   btn.addEventListener("click", () => {
     $("reply-input").value = btn.textContent.trim();

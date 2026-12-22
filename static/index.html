@@ -92,7 +92,13 @@
     <p class="hint-text" id="clip-hint">Short clips work best — one request at a time, up to 25&nbsp;MB.
       Keep your hands and face in frame, with light on you.</p>
 
-    <label for="hint-input">Context for the translator <span class="optional">(optional)</span></label>
+    <label for="hint-input">Context for the translator <span class="optional">(optional, helps accuracy)</span></label>
+    <div class="hint-chips" role="group" aria-label="Quick context">
+      <button type="button" class="hint-chip" data-hint="cafe counter, food and drink order">☕ Coffee order</button>
+      <button type="button" class="hint-chip" data-hint="pharmacy counter, medicine pickup">💊 Pharmacy</button>
+      <button type="button" class="hint-chip" data-hint="payment at the counter, card, receipt, total price">💳 Payment</button>
+      <button type="button" class="hint-chip" data-hint="ticket window, travel, refund">🎫 Tickets</button>
+    </div>
     <input id="hint-input" type="text" maxlength="200" autocomplete="off"
            aria-describedby="clip-hint"
            placeholder="e.g. coffee order, pharmacy, ticket refund">
@@ -114,6 +120,12 @@
       <h3>Customer said</h3>
       <p id="translate-text" class="result-text"></p>
       <p id="translate-confidence" class="confidence"></p>
+      <div class="confirm-row" id="confirm-row" hidden>
+        <p class="hint-text">Customer: is this what you signed?</p>
+        <button type="button" id="confirm-yes">✓ That's right</button>
+        <button type="button" id="confirm-no">✗ Not right — sign again</button>
+      </div>
+      <p id="confirm-note" class="hint-text" role="status"></p>
       <audio id="translate-audio" controls preload="metadata"
              aria-label="Spoken version of the customer's message"></audio>
       <p id="audio-note" class="hint-text"></p>
@@ -147,8 +159,8 @@
       <div class="phrase-group" role="group" aria-labelledby="phrases-order">
         <h3 class="phrase-group-title" id="phrases-order">Order &amp; wait</h3>
         <div class="phrases">
-          <button type="button" class="phrase">What name is the order under?</button>
-          <button type="button" class="phrase">For here, or take away?</button>
+          <button type="button" class="phrase">What is your name for the order?</button>
+          <button type="button" class="phrase">For here, or to go?</button>
           <button type="button" class="phrase">Your order will be ready in five minutes.</button>
           <button type="button" class="phrase">I will bring it to your table.</button>
           <button type="button" class="phrase">Sorry, we are out of that today.</button>
@@ -157,9 +169,9 @@
       <div class="phrase-group" role="group" aria-labelledby="phrases-payment">
         <h3 class="phrase-group-title" id="phrases-payment">Payment &amp; ID</h3>
         <div class="phrases">
-          <button type="button" class="phrase">Your total is on the screen.</button>
+          <button type="button" class="phrase">The price is on the screen.</button>
           <button type="button" class="phrase">Please tap or insert your card.</button>
-          <button type="button" class="phrase">Please show your receipt.</button>
+          <button type="button" class="phrase">Please show your paper receipt.</button>
           <button type="button" class="phrase">Can I see your ID, please?</button>
         </div>
       </div>
