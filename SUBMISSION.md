@@ -1,0 +1,69 @@
+# CounterBridge — Sign-Speak IRIS 5 submission pack (DRAFT)
+
+Verified against sign-speak.com/hackathon + /hackathon/rules on 2026-12-17.
+**Entry is final once submitted — no edits, no resubmission.** Submit target
+30 Dec; hard deadline 31 Dec 2026 11:59 PM ET = 1 Jan 2027 10:29 IST.
+Prototype must stay free/working for judges through 5 Jan 2027. Demo video
+≤3 min, public/unlisted YouTube or Vimeo. Character limits: 1000 per long
+field (description shape ambiguous on page — copy below fits either shape:
+one-line pitch + ≤1000-char description).
+
+## Form fields, in page order
+
+1. **Your name:** [USER: real legal name, as registered]
+2. **Email:** [USER: registered email — winner affidavit clock is 1 business day from ~5 Jan email]
+3. **Team name:** (blank — solo)
+4. **Collaborators:** (blank — solo)
+5. **Project name:** CounterBridge
+
+6. **Short description**
+   One-line pitch:
+   > CounterBridge lets a Deaf customer sign to a counter kiosk and get a signed reply back — both directions, one screen, captions always on.
+
+   Description (≤1000 chars):
+   > A Deaf customer at a café, pharmacy, or ticket counter today gets a notepad, a phone typed back and forth, or a shrug — and staff have no way to reply in sign. CounterBridge closes both directions on one kiosk screen. The customer signs to the camera (or uploads a clip); staff see the English text with timed captions and hear it spoken. Staff type a reply or tap a quick phrase counters actually use ("Your order will be ready in five minutes"); a signing avatar signs it back with captions and a synced transcript. The whole exchange stays on screen as a conversation thread — nothing is ever audio-only. It is a bridge for everyday counter talk, honestly labelled as not a replacement for a qualified interpreter in medical, legal, or emergency settings.
+
+7. **Which parts are new?** (≤1000 chars)
+   > Everything is new, built during the hackathon period: the two-way kiosk UI (camera capture/upload, staff panel, quick phrases, conversation thread), the Python standard-library server (async job polling with backoff, large-file upload path, presigned-media proxy-cache so demo links survive URL expiry, SRT/WebVTT caption generation), credit guards (per-IP rate limits, persisted daily caps, upload validation before any credit is spent), graceful error states including a designed credit-exhausted fallback, an honestly labelled zero-credit mock mode for rehearsal, accessibility work (aria-live, keyboard-complete, large-text, high contrast), and 29 automated tests. Sign-Speak's API provides recognition, avatar generation, and speech; all application code around it is ours.
+
+8. **Working prototype:** [USER/FRANK: live HTTPS URL once hosted — Railway primary, see hosting note below. Must work through 5 Jan. Fallback text if link route fails: install steps from README judge quickstart.]
+
+9. **Demo video:** [USER: YouTube/Vimeo public-or-unlisted link, ≤3 min — script in DEMO_SCRIPT.md. Sponsor guidance (Ryan Hait-Campbell, Product & Growth Lead, 2026-12-18): Sign-Speak cannot provide sample videos to participants; official sample clips are not required and entry is unaffected. Primary path: own fictional/dummy data — labelled avatar-roundtrip clip, honestly labelled on screen, never presented as a human signer. Consenting genuine signer only as upgrade if found. Do not use documentation sample-sentences folder.]
+
+10. **How is Sign-Speak's technology integrated?** (≤1000 chars)
+    > CounterBridge uses the Sign-Speak /v1 REST API server-side; the key never reaches the browser. Customer signing video goes to POST /sign/translations (iris.5.glance, SRT response format; inline base64 for small clips, POST /files for larger ones), polled to completion with backoff; segments, confidence, and captions render on screen and POST /audio/speech (tts.1) speaks the text for staff. Staff replies go to POST /sign/generations (slg.3.md avatar), polled, then the presigned avatar video is downloaded server-side into a local cache and served with WebVTT captions built from the returned segments. Every API call is logged with usage; rate limits and daily caps bound credit burn during judging.
+
+11. **Technical verification** (≤1000 chars; pick one route — public repo recommended)
+    > Public repository: [REPO LINK]. Python 3.12 standard library only — no installs. Judge quickstart in the README: DEMO_MODE=mock python3 server.py runs the full UI with zero API calls (mock responses clearly labelled, never presented as real signing); with SIGN_SPEAK_API_KEY set it runs live. 29 automated tests (python3 -m unittest discover -s tests) cover rate limiting, credit caps, caption generation, error mapping, upload validation, and full mock endpoints. API usage records will show translations, generations, and speech calls matching the demo.
+
+12. **Code repository link (optional):** [REPO LINK — same as above]
+
+13. **Product feedback** (three prompts; mandatory-ness unverified — answer all)
+    - *How easy was the API?* > The /v1 API was straightforward once on the right docs: async jobs with polling, clear segment/confidence output, and usage reporting made credit discipline easy to verify. The one trap: legacy and /v1 docs accept different keys, and a /v1 key on legacy endpoints fails as "invalid API key" — a portal signpost would save every new developer an hour.
+    - *What worked well?* > Recognition returned timed segments plus SRT in one call, avatar generation segments made synced captions trivial, and per-call usage numbers let us measure burn precisely (a full two-way exchange cost a fraction of one credit). Presigned media URLs plus server-side caching made the demo robust.
+    - *What to improve?* > Publish per-request credit pricing next to each endpoint so builders can budget before integrating; document MediaRecorder/WebM acceptance explicitly for browser camera capture; and state demo-input guidance in the hackathon rules themselves — we asked, and the team helpfully confirmed dummy data is welcome and sample clips are not required, but entrants shouldn't need an email round-trip to learn that.
+
+## Hosting note (verified 2026-12-17, no signup made)
+
+- **Primary: Railway** — no card, HTTPS subdomain, long-running Python,
+  persistent volume, and the 30-day trial does not sleep. Sign up
+  **22–27 Dec** so the trial covers judging (1–5 Jan) with margin; sign in
+  with GitHub for Full Trial outbound access; test one real API call day
+  one; never add a card. Expected cost well under the $5 trial credit.
+- **Fallback: Render Free** — no card, HTTPS, real Python server; sleeps
+  after 15 idle minutes (~1 min wake), ephemeral filesystem (history/cache
+  lost on spin-down — acceptable, not ideal).
+- **Fly.io cannot host this** through 5 Jan without a card: machines stop
+  after 5 minutes continuous runtime on the $1 credit, and the credit
+  expires ~7 days after creation. Card path auto-bills whole month if
+  $5 exceeded — violates the $0/no-card rule.
+- Card blockers: Google Cloud Run, Oracle Always Free, Koyeb, Hugging Face
+  Docker Spaces (paid), Replit (paid for new users).
+
+## Pre-submit checklist (entry is final)
+
+- [ ] Live URL tested from a fresh browser: loads HTTPS, camera prompt works, one real translation + one real generation succeed, credit guards sane
+- [ ] Demo video link public/unlisted, ≤3 min, captions checked, dummy-data label burned in (or signer consent documented), no official sample clips, no unconsented footage
+- [ ] Repo public, README judge quickstart works from fresh clone, no key anywhere in repo/history
+- [ ] All ≤1000-char fields pasted exactly; name/email match registration
+- [ ] Submit 30 Dec; screenshot confirmation; keep prototype up through 5 Jan; watch email daily 4–7 Jan (affidavit 1 business day)

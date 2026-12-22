@@ -1,0 +1,12 @@
+__pycache__/
+data/history.json
+data/daily_counter.json
+logs/*.jsonl
+cache/audio/*
+cache/video/*
+cache/captions/*
+!cache/audio/.gitkeep
+!cache/video/.gitkeep
+!cache/captions/.gitkeep
+.env
+.env.*

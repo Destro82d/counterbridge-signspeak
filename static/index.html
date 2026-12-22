@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CounterBridge — sign ↔ speech at the service counter</title>
+<meta name="description" content="Two-way bridge for Deaf ASL customers and hearing staff: signing becomes text and speech; typed replies become a signing avatar with captions.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">🤟</span>
+    <div>
+      <h1>CounterBridge</h1>
+      <p class="tagline">Sign ↔ speech, right at the counter</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button id="large-text-btn" type="button" aria-pressed="false">Large text</button>
+  </div>
+</header>
+
+<div id="mock-banner" class="banner banner-mock" hidden>
+  <strong>Mock mode.</strong> Demo responses only — no signing service is being
+  called, no credit is being spent, and nothing here is real signing.
+</div>
+<div id="offline-banner" class="banner banner-credit" hidden role="alert">
+  <strong>Cannot reach the kiosk server.</strong> Check the connection and
+  reload the page. Staff: please help this customer another way meanwhile
+  (write it down, or point).
+</div>
+<div id="credit-banner" class="banner banner-credit" hidden role="alert">
+  <strong>Demo credit exhausted.</strong> The signing service is out of credit
+  for now. Staff: please help this customer another way (write it down, point,
+  or use the phrases below as text).
+</div>
+
+<p id="status-live" class="visually-hidden" aria-live="polite"></p>
+
+<main id="main" class="layout" tabindex="-1">
+  <!-- ======================= CUSTOMER ======================= -->
+  <section class="panel panel-customer" aria-labelledby="customer-heading">
+    <h2 id="customer-heading"><span aria-hidden="true">🧏</span> Customer signs</h2>
+    <p class="panel-sub">Sign to the camera. Your words appear as text and are
+      spoken aloud for staff. Nothing is audio-only.</p>
+
+    <div class="video-frame">
+      <video id="camera-preview" playsinline muted hidden
+             aria-label="Camera preview of you signing"></video>
+      <video id="clip-preview" playsinline controls hidden
+             aria-label="Preview of your recorded or uploaded signing clip"></video>
+      <p id="camera-placeholder" class="video-placeholder">
+        Camera is off.<br>Press <strong>Start camera</strong>, or upload a video of signing.
+      </p>
+      <p id="record-timer" class="record-timer" hidden aria-hidden="true">● 0:00</p>
+    </div>
+
+    <div class="button-row">
+      <button id="camera-btn" type="button">Start camera</button>
+      <button id="record-btn" type="button" disabled aria-pressed="false">● Record signing</button>
+      <label class="file-label">Upload video
+        <input id="upload-input" type="file" class="visually-hidden"
+               accept="video/mp4,video/webm,video/quicktime,video/x-m4v,.mp4,.webm,.mov,.m4v">
+      </label>
+    </div>
+    <p class="hint-text" id="clip-hint">Short clips work best — one request at a time, up to 25&nbsp;MB.
+      Keep your hands and face in frame, with light on you.</p>
+
+    <label for="hint-input">Context for the translator <span class="optional">(optional)</span></label>
+    <input id="hint-input" type="text" maxlength="200" autocomplete="off"
+           aria-describedby="clip-hint"
+           placeholder="e.g. coffee order, pharmacy, ticket refund">
+
+    <div class="button-row">
+      <button id="translate-btn" type="button" class="primary" disabled>
+        Translate my signing
+      </button>
+      <label class="inline-label" for="voice-select">Spoken voice</label>
+      <select id="voice-select">
+        <option value="default-female">Female</option>
+        <option value="default-male">Male</option>
+      </select>
+    </div>
+
+    <div id="translate-result" class="result" hidden>
+      <h3>Customer said</h3>
+      <p id="translate-text" class="result-text"></p>
+      <p id="translate-confidence" class="confidence"></p>
+      <audio id="translate-audio" controls preload="metadata"
+             aria-label="Spoken version of the customer's message"></audio>
+      <p id="audio-note" class="hint-text"></p>
+      <details>
+        <summary>Captions (timed text)</summary>
+        <ol id="translate-segments" class="segments"></ol>
+        <p><a id="srt-download" href="#" download="counterbridge-captions.srt">
+          Download SRT captions</a></p>
+      </details>
+    </div>
+    <p id="translate-error" class="error" role="alert" hidden></p>
+  </section>
+
+  <!-- ======================= STAFF ======================= -->
+  <section class="panel panel-staff" aria-labelledby="staff-heading">
+    <h2 id="staff-heading"><span aria-hidden="true">💬</span> Staff replies</h2>
+    <p class="panel-sub">Type a short reply. A signing avatar signs it on screen,
+      with captions always visible underneath.</p>
+
+    <p class="hint-text" id="phrase-hint">Tap a phrase to fill the reply box.
+      Nothing is sent until you press <strong>Sign my reply</strong>.</p>
+    <div class="phrase-groups" aria-describedby="phrase-hint">
+      <div class="phrase-group" role="group" aria-labelledby="phrases-greeting">
+        <h3 class="phrase-group-title" id="phrases-greeting">Greeting &amp; help</h3>
+        <div class="phrases">
+          <button type="button" class="phrase">Hello, how can I help you?</button>
+          <button type="button" class="phrase">One moment, please.</button>
+          <button type="button" class="phrase">Please wait here. I will check for you.</button>
+        </div>
+      </div>
+      <div class="phrase-group" role="group" aria-labelledby="phrases-order">
+        <h3 class="phrase-group-title" id="phrases-order">Order &amp; wait</h3>
+        <div class="phrases">
+          <button type="button" class="phrase">What name is the order under?</button>
+          <button type="button" class="phrase">For here, or take away?</button>
+          <button type="button" class="phrase">Your order will be ready in five minutes.</button>
+          <button type="button" class="phrase">I will bring it to your table.</button>
+          <button type="button" class="phrase">Sorry, we are out of that today.</button>
+        </div>
+      </div>
+      <div class="phrase-group" role="group" aria-labelledby="phrases-payment">
+        <h3 class="phrase-group-title" id="phrases-payment">Payment &amp; ID</h3>
+        <div class="phrases">
+          <button type="button" class="phrase">Your total is on the screen.</button>
+          <button type="button" class="phrase">Please tap or insert your card.</button>
+          <button type="button" class="phrase">Please show your receipt.</button>
+          <button type="button" class="phrase">Can I see your ID, please?</button>
+        </div>
+      </div>
+      <div class="phrase-group" role="group" aria-labelledby="phrases-problems">
+        <h3 class="phrase-group-title" id="phrases-problems">Problems &amp; closing</h3>
+        <div class="phrases">
+          <button type="button" class="phrase">Sorry for the wait.</button>
+          <button type="button" class="phrase">Let me get my manager to help.</button>
+          <button type="button" class="phrase">Thank you, have a great day!</button>
+        </div>
+      </div>
+    </div>
+
+    <label for="reply-input">Reply to sign</label>
+    <textarea id="reply-input" rows="3" maxlength="500"
+              aria-describedby="reply-count-text"
+              placeholder="Type what you want to say…"></textarea>
+    <p class="char-count" id="reply-count-text"><span id="reply-count">0</span> / 500 characters.
+      Short sentences sign most clearly. Ctrl+Enter signs it.</p>
+
+    <div class="button-row">
+      <button id="reply-btn" type="button" class="primary">Sign my reply</button>
+      <label class="inline-label" for="avatar-select">Avatar</label>
+      <select id="avatar-select">
+        <option value="v2-subject-1">Signer 1</option>
+        <option value="v2-subject-2">Signer 2</option>
+        <option value="v2-subject-3">Signer 3</option>
+        <option value="default-female">Default female</option>
+        <option value="default-male">Default male</option>
+      </select>
+    </div>
+
+    <div id="reply-result" class="result" hidden>
+      <h3>Signed reply</h3>
+      <div class="video-frame">
+        <video id="avatar-video" playsinline controls preload="metadata"
+               aria-label="Avatar signing the staff reply"></video>
+        <div id="mock-avatar" class="video-placeholder" hidden>
+          <p aria-hidden="true" class="mock-avatar-mark">🤟</p>
+          <p><strong>Mock mode</strong> — no signing video is generated here.
+             Captions below show what would be signed.</p>
+        </div>
+      </div>
+      <p id="reply-caption" class="caption-line" aria-live="polite"></p>
+      <details>
+        <summary>All captions (timed text)</summary>
+        <ol id="reply-segments" class="segments"></ol>
+      </details>
+    </div>
+    <p id="reply-error" class="error" role="alert" hidden></p>
+  </section>
+</main>
+
+<section class="history" aria-labelledby="history-heading">
+  <div class="history-head">
+    <h2 id="history-heading">Conversation</h2>
+    <button id="clear-history-btn" type="button">Clear conversation</button>
+  </div>
+  <p id="history-empty" class="hint-text">Nothing yet. The customer's signing and
+    staff replies will appear here, in order.</p>
+  <ol id="history-list" class="history-list"></ol>
+</section>
+
+<footer>
+  <p>CounterBridge is a demo bridge, not a replacement for a qualified ASL
+     interpreter. For medical, legal or emergency conversations, get an interpreter.
+     Videos are sent to the Sign-Speak service for translation; the conversation
+     text is stored only on this kiosk.</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
