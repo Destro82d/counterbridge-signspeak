@@ -83,3 +83,22 @@ pharmacy, the ticket window: both directions, finally."
   disclosure ("customer-direction clip is our own avatar-signed test
   data, per sponsor guidance 2026-12-18; no official sample clips
   used"), or signer credit + consent basis if Shot 3B is used.
+
+## Ready assets + filming checklist (updated 2026-12-23)
+
+- Live site: https://counterbridge-signspeak-production.up.railway.app/ — first screen now has the 10-second judge path;
+  open the video on it so judges see exactly what they will click.
+- Labelled dummy clip saved at `demo-assets/dummy-avatar-clip.mp4`
+  (9.4 MB, our own avatar generation "Hello, welcome. How can I help you
+  today?", downloaded from our live deployment 23 Dec). Upload THIS file
+  in Shot 3A; burn in the dummy-data label for the whole shot.
+- Before filming: fresh browser profile, large-text OFF for shot 1,
+  clear conversation, check /api/health shows live mode, rehearse once
+  in mock, then one live take. Keep a second take of the staff-reply
+  shot as insurance against a slow generation.
+- If live generation stalls on camera: keep recording, narrate the
+  elapsed-seconds busy state (it is a feature), cut dead time in edit;
+  never splice in a mock result as if live.
+- Export 1080p, burned captions + SRT upload, runtime <=2:45, unlisted
+  link tested in a private window before pasting into the form.
+- Submit 28 Dec (not 30th); entry is final, no edits.

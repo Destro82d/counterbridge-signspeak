@@ -1,0 +1,2 @@
+# CounterBridge is Python standard library only - no dependencies.
+# This file exists so hosting platforms detect the Python runtime.

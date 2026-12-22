@@ -10,3 +10,4 @@ cache/captions/*
 !cache/captions/.gitkeep
 .env
 .env.*
+demo-assets/

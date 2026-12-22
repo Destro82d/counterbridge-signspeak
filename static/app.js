@@ -11,6 +11,19 @@ let recordedChunks = [];
 let currentClip = null; // {blob, mime}
 let recordTimerId = null;
 let recordStartedAt = 0;
+/* Per-visitor session: conversation history is partitioned server-side by
+   a hash of this id, so the public demo never mixes visitors' threads. */
+const sessionId = (() => {
+  try {
+    let id = sessionStorage.getItem("counterbridge-session");
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID()
+            : Math.random().toString(36).slice(2) + Date.now().toString(36));
+      sessionStorage.setItem("counterbridge-session", id);
+    }
+    return id;
+  } catch (e) { return "ephemeral-" + Math.random().toString(36).slice(2); }
+})();
 
 /* ---------- live regions / errors ---------- */
 function announce(msg) { $("status-live").textContent = msg; }
@@ -41,7 +54,8 @@ async function apiPost(path, payload) {
   try {
     const resp = await fetch(path, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json",
+                   "X-CounterBridge-Session": sessionId },
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
@@ -184,6 +198,7 @@ function setClip(blob, mime) {
   $("camera-preview").hidden = true;
   $("camera-placeholder").hidden = true;
   $("translate-btn").disabled = false;
+  $("translate-ready").textContent = "Clip ready — press Translate my signing.";
   announce("Clip ready. Press Translate my signing.");
 }
 
@@ -349,8 +364,9 @@ function syncCaptions(video, segments) {
     if (seg) { line.textContent = seg.text; return; }
     // Before the first cue show nothing yet (not the last line);
     // after the final cue keep it on screen.
-    line.textContent = list.length && t >= list[list.length - 1].end
-      ? list[list.length - 1].text : "";
+    if (list.length && t >= list[list.length - 1].end) {
+      line.textContent = list[list.length - 1].text;
+    } // else keep the full reply text already shown
   };
   video.ontimeupdate = update;
   update();
@@ -386,6 +402,9 @@ $("reply-btn").addEventListener("click", async () => {
       track.default = true;
       video.appendChild(track);
       video.load();
+      // Caption line carries the full text immediately, before playback,
+      // so the message is readable even if autoplay is blocked.
+      $("reply-caption").textContent = data.text;
       video.play().catch(() => {});
       syncCaptions(video, data.segments);
     } else {
@@ -409,7 +428,8 @@ $("reply-btn").addEventListener("click", async () => {
 /* ---------- history ---------- */
 async function loadHistory() {
   try {
-    const resp = await fetch("/api/history");
+    const resp = await fetch("/api/history",
+      { headers: { "X-CounterBridge-Session": sessionId } });
     const data = await resp.json();
     const items = data.items || [];
     $("history-empty").hidden = items.length > 0;
@@ -465,6 +485,19 @@ $("reply-input").addEventListener("keydown", (e) => {
     e.preventDefault();
     $("reply-btn").click();
   }
+});
+
+/* ---------- first-screen try path ---------- */
+$("try-staff-btn").addEventListener("click", () => {
+  const first = document.querySelector(".phrase");
+  if (first) first.click(); // fills + focuses the reply box
+  $("reply-btn").scrollIntoView({ block: "center" });
+  announce("Phrase filled in. Press Sign my reply to see the avatar sign it.");
+});
+$("try-customer-btn").addEventListener("click", () => {
+  $("camera-btn").scrollIntoView({ block: "center" });
+  $("camera-btn").focus();
+  announce("Press Start camera, record your signing, then Translate.");
 });
 
 /* ---------- boot ---------- */

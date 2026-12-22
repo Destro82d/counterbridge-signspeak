@@ -215,6 +215,24 @@ class TestMockEndpoints(MockServerCase):
         _, _, raw = self.request("GET", "/api/history")
         self.assertEqual(json.loads(raw)["items"], [])
 
+    def test_history_isolated_per_session(self):
+        a = {"X-CounterBridge-Session": "session-aaaa-1111"}
+        b = {"X-CounterBridge-Session": "session-bbbb-2222"}
+        self.request("POST", "/api/reply", {"text": "For A only."}, a)
+        _, _, raw = self.request("GET", "/api/history", headers=b)
+        self.assertEqual(json.loads(raw)["items"], [])
+        _, _, raw = self.request("GET", "/api/history", headers=a)
+        items = json.loads(raw)["items"]
+        self.assertEqual([i["text"] for i in items], ["For A only."])
+        self.assertNotIn("_session", items[0])
+        # Clearing B must not wipe A; no-session bucket stays separate.
+        self.request("POST", "/api/history/clear", {}, b)
+        _, _, raw = self.request("GET", "/api/history", headers=a)
+        self.assertEqual(len(json.loads(raw)["items"]), 1)
+        _, _, raw = self.request("GET", "/api/history")
+        self.assertEqual(json.loads(raw)["items"], [])
+
+
     def test_media_id_traversal_blocked(self):
         for path in ("/api/audio/../../server.py",
                      "/api/video/not-a-real-id",
@@ -403,6 +421,9 @@ class TestMockEndpointsJudgeProofing(MockServerCase):
             self.assertIn(group, html)
         self.assertGreaterEqual(html.count('class="phrase"'), 12)
         self.assertIn("Nothing is sent until you press", html)
+        self.assertIn("Try it in 10 seconds", html)
+        self.assertIn("private to this browser session", html)
+        self.assertIn("X-CounterBridge-Session", js)
         self.assertNotIn("error-live", html + js)  # no double announce
 
 

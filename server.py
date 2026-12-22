@@ -653,27 +653,46 @@ class Store:
         self.history_path = config.data_dir / "history.json"
         self._lock = threading.Lock()
 
-    def history(self):
+    @staticmethod
+    def _session_tag(session):
+        # Only a hash is stored: history is partitioned per visitor so a
+        # public demo never shows one judge another visitor's conversation.
+        if not session:
+            return None
+        return hashlib.sha256(session.encode()).hexdigest()[:32]
+
+    def _all_history(self):
         try:
             data = json.loads(self.history_path.read_text())
             return data if isinstance(data, list) else []
         except (OSError, ValueError):
             return []
 
-    def add_history(self, entry):
+    def history(self, session=None):
+        tag = self._session_tag(session)
+        return [{k: v for k, v in item.items() if k != "_session"}
+                for item in self._all_history()
+                if isinstance(item, dict) and item.get("_session") == tag]
+
+    def add_history(self, entry, session=None):
         with self._lock:
-            items = self.history()
-            items.append(entry)
-            items = items[-200:]  # kiosk log, not an archive
+            items = self._all_history()
+            stored = dict(entry)
+            stored["_session"] = self._session_tag(session)
+            items.append(stored)
+            items = items[-400:]  # kiosk log, not an archive
             tmp = self.history_path.with_suffix(".tmp")
             tmp.write_text(json.dumps(items, indent=1))
             tmp.replace(self.history_path)
         return entry
 
-    def clear_history(self):
+    def clear_history(self, session=None):
+        tag = self._session_tag(session)
         with self._lock:
+            items = [i for i in self._all_history()
+                     if not isinstance(i, dict) or i.get("_session") != tag]
             tmp = self.history_path.with_suffix(".tmp")
-            tmp.write_text("[]")
+            tmp.write_text(json.dumps(items, indent=1))
             tmp.replace(self.history_path)
 
     def save_media(self, kind, data, ext):
@@ -781,11 +800,11 @@ class CounterBridgeService:
                                "audio limit. The text on screen is complete.")
 
     # -- customer: sign -> text + speech -----------------------------------
-    def translate(self, ip, video_bytes, mime_type, hint, voice):
+    def translate(self, ip, video_bytes, mime_type, hint, voice, session=None):
         with self._job_slot():
-            return self._translate(ip, video_bytes, mime_type, hint, voice)
+            return self._translate(ip, video_bytes, mime_type, hint, voice, session)
 
-    def _translate(self, ip, video_bytes, mime_type, hint, voice):
+    def _translate(self, ip, video_bytes, mime_type, hint, voice, session=None):
         self._guard(ip, "translation")
         if self.config.mock:
             job = {"text": MOCK_TRANSLATION_TEXT, "confidence": None,
@@ -808,7 +827,7 @@ class CounterBridgeService:
             "id": uuid.uuid4().hex, "ts": now_iso(), "direction": "customer",
             "text": text, "confidence": confidence,
             "segments": segments, "mock": self.config.mock,
-        })
+        }, session=session)
         return {
             "id": entry["id"], "text": text,
             "confidence": confidence, "segments": segments,
@@ -932,11 +951,11 @@ class CounterBridgeService:
         return {"audio_url": f"/api/audio/{media_id}", "mock": False}
 
     # -- staff: text -> avatar signing video + captions ---------------------
-    def reply(self, ip, text, avatar):
+    def reply(self, ip, text, avatar, session=None):
         with self._job_slot():
-            return self._reply(ip, text, avatar)
+            return self._reply(ip, text, avatar, session)
 
-    def _reply(self, ip, text, avatar):
+    def _reply(self, ip, text, avatar, session=None):
         self._guard(ip, "generation")
         if self.config.mock:
             # Honest mock: NO fake signing video. Captions + placeholder.
@@ -973,7 +992,7 @@ class CounterBridgeService:
         entry = self.store.add_history({
             "id": uuid.uuid4().hex, "ts": now_iso(), "direction": "staff",
             "text": text, "segments": segments, "mock": self.config.mock,
-        })
+        }, session=session)
         return {
             "id": entry["id"], "text": text, "segments": segments,
             "video_url": video_url,
@@ -1105,6 +1124,10 @@ def make_handler(service):
                     pass  # spoofed/garbled header: fall back to socket peer
             return self.client_address[0]
 
+        def _session(self):
+            raw = self.headers.get("X-CounterBridge-Session", "").strip()
+            return raw if re.fullmatch(r"[A-Za-z0-9_-]{8,128}", raw) else None
+
         # -- routes ----------------------------------------------------------
         def _dispatch(self, fn):
             try:
@@ -1138,7 +1161,7 @@ def make_handler(service):
         def do_DELETE(self):
             def handle():
                 if urllib.parse.urlparse(self.path).path == "/api/history":
-                    service.store.clear_history()
+                    service.store.clear_history(self._session())
                     self._send_json(200, {"ok": True})
                 else:
                     raise ApiError(404, "not_found", "Not found.")
@@ -1183,7 +1206,7 @@ def make_handler(service):
                 }, {"Cache-Control": "no-store"})
                 return
             if path == "/api/history":
-                self._send_json(200, {"items": service.store.history()})
+                self._send_json(200, {"items": service.store.history(self._session())})
                 return
             m = re.match(r"^/api/(audio|video|captions)/([a-f0-9]{32})"
                          r"(?:\.(?:mp3|wav|mp4|webm|vtt))?$", path)
@@ -1237,7 +1260,7 @@ def make_handler(service):
             path = urllib.parse.urlparse(self.path).path
             if path == "/api/history/clear":
                 self._read_json_lenient()
-                service.store.clear_history()
+                service.store.clear_history(self._session())
                 self._send_json(200, {"ok": True})
                 return
             if path == "/api/translate":
@@ -1250,7 +1273,7 @@ def make_handler(service):
                 if not isinstance(voice, str) or voice not in VOICES:
                     raise ApiError(400, "invalid_input", "Unknown voice.")
                 result = service.translate(self._ip, video_bytes, mime,
-                                           hint or None, voice)
+                                           hint or None, voice, session=self._session())
                 self._send_json(200, result)
                 return
             if path == "/api/reply":
@@ -1267,7 +1290,7 @@ def make_handler(service):
                 avatar = data.get("avatar") or "v2-subject-1"
                 if not isinstance(avatar, str) or avatar not in AVATARS:
                     raise ApiError(400, "invalid_input", "Unknown avatar.")
-                self._send_json(200, service.reply(self._ip, text, avatar))
+                self._send_json(200, service.reply(self._ip, text, avatar, session=self._session()))
                 return
             if path == "/api/speech":
                 data = self._read_json()

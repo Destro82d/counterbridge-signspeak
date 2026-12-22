@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CounterBridge — sign ↔ speech at the service counter</title>
 <meta name="description" content="Two-way bridge for Deaf ASL customers and hearing staff: signing becomes text and speech; typed replies become a signing avatar with captions.">
+<meta property="og:title" content="CounterBridge — two-way ASL service-counter bridge">
+<meta property="og:description" content="A Deaf customer signs to the kiosk; staff reply in signed avatar video. Captions always on, nothing audio-only.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%9F%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -15,7 +19,7 @@
     <span class="brand-mark" aria-hidden="true">🤟</span>
     <div>
       <h1>CounterBridge</h1>
-      <p class="tagline">Sign ↔ speech, right at the counter</p>
+      <p class="tagline">Two-way ASL ↔ speech, right at the counter</p>
     </div>
   </div>
   <div class="topbar-actions">
@@ -40,10 +44,29 @@
 
 <p id="status-live" class="visually-hidden" aria-live="polite"></p>
 
+<section class="try-strip" aria-labelledby="try-heading">
+  <div>
+    <h2 id="try-heading">Try it in 10 seconds — no camera needed</h2>
+    <p>Tap a staff phrase, press <strong>Sign my reply</strong>, and watch the
+       avatar sign it back with captions. Then sign to the camera, or upload
+       a signing clip, for the other direction. Your conversation thread is
+       private to this browser session.</p>
+  </div>
+  <div class="try-actions">
+    <button id="try-staff-btn" type="button" class="primary">▶ Try a signed reply</button>
+    <button id="try-customer-btn" type="button">Sign to the camera</button>
+  </div>
+  <ol class="steps">
+    <li><strong>1.</strong> Customer signs (ASL)</li>
+    <li><strong>2.</strong> Staff read + hear it</li>
+    <li><strong>3.</strong> Staff type, avatar signs back</li>
+  </ol>
+</section>
+
 <main id="main" class="layout" tabindex="-1">
   <!-- ======================= CUSTOMER ======================= -->
   <section class="panel panel-customer" aria-labelledby="customer-heading">
-    <h2 id="customer-heading"><span aria-hidden="true">🧏</span> Customer signs</h2>
+    <h2 id="customer-heading"><span aria-hidden="true">🧏</span> 1 · Customer signs</h2>
     <p class="panel-sub">Sign to the camera. Your words appear as text and are
       spoken aloud for staff. Nothing is audio-only.</p>
 
@@ -75,9 +98,11 @@
            placeholder="e.g. coffee order, pharmacy, ticket refund">
 
     <div class="button-row">
-      <button id="translate-btn" type="button" class="primary" disabled>
+      <button id="translate-btn" type="button" class="primary" disabled
+              aria-describedby="translate-ready">
         Translate my signing
       </button>
+      <p class="hint-text" id="translate-ready">Record or upload a clip first — then this button turns on.</p>
       <label class="inline-label" for="voice-select">Spoken voice</label>
       <select id="voice-select">
         <option value="default-female">Female</option>
@@ -104,7 +129,7 @@
 
   <!-- ======================= STAFF ======================= -->
   <section class="panel panel-staff" aria-labelledby="staff-heading">
-    <h2 id="staff-heading"><span aria-hidden="true">💬</span> Staff replies</h2>
+    <h2 id="staff-heading"><span aria-hidden="true">💬</span> 2 · Staff replies</h2>
     <p class="panel-sub">Type a short reply. A signing avatar signs it on screen,
       with captions always visible underneath.</p>
 
@@ -193,8 +218,7 @@
     <h2 id="history-heading">Conversation</h2>
     <button id="clear-history-btn" type="button">Clear conversation</button>
   </div>
-  <p id="history-empty" class="hint-text">Nothing yet. The customer's signing and
-    staff replies will appear here, in order.</p>
+  <p id="history-empty" class="hint-text">Nothing yet. This thread is private to your browser session — the customer's signing and staff replies will appear here, in order.</p>
   <ol id="history-list" class="history-list"></ol>
 </section>
 

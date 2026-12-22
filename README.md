@@ -6,7 +6,10 @@ The customer signs to a camera; CounterBridge turns it into on-screen text
 signs it back on screen, with captions always visible. The whole exchange
 stays on screen as a conversation thread — nothing is ever audio-only.
 
-Built for the **Sign-Speak IRIS hackathon** (submit by 30 Dec, closes
+**Live demo:** https://counterbridge-signspeak-production.up.railway.app/  
+**Repo:** https://github.com/Destro82d/counterbridge-signspeak
+
+Built for the **Sign-Speak IRIS hackathon** (submit by 28 Dec, closes
 1 Jan 10:29 IST) on the Sign-Speak `/v1` API. Python 3.12 **standard
 library only** — no pip installs, no build step, no external assets. One
 server file, three static files.
@@ -54,7 +57,7 @@ of 100 translation+generation jobs and 200 speech calls per UTC day,
 and one JSONL line per real API call in `logs/api_calls.jsonl`. If
 credit runs out, the UI shows a "Demo credit exhausted" banner with a
 fallback instruction instead of an error page. Tests:
-`python3 -m unittest discover -s tests -v` (29 tests, mock, zero calls).
+`python3 -m unittest discover -s tests -v` (30 tests, mock, zero calls).
 
 ## Why this problem
 
@@ -203,7 +206,7 @@ anywhere.
 python3 -m unittest discover -s tests -v
 ```
 
-29 tests, stdlib only, mock mode, zero API calls: rate-limiter window
+30 tests, stdlib only, mock mode, zero API calls: rate-limiter window
 behaviour, daily-cap persistence/corruption/peek, VTT/SRT generation and
 escaping, segment/confidence normalization, error mapping
 (402/429/auth/5xx, no upstream leak incl. failed-job messages),
@@ -220,7 +223,7 @@ accessibility markers).
 | Criterion | Weight | Where CounterBridge earns it |
 |---|---|---|
 | Deaf-community impact | 30% | Real counter scenario, **both** directions closed; quick phrases from actual counter speech; conversation thread persists; honest interpreter disclaimer instead of overclaiming |
-| Technical | 25% | Full async job lifecycle (create → poll with backoff → timeout), `/files` path for large video, presigned-URL proxy-cache with Range serving, SRT/VTT generation, rate limiting + daily cap, error taxonomy, mock mode, 29 automated tests, stdlib-only (runs anywhere) |
+| Technical | 25% | Full async job lifecycle (create → poll with backoff → timeout), `/files` path for large video, presigned-URL proxy-cache with Range serving, SRT/VTT generation, rate limiting + daily cap, error taxonomy, mock mode, 30 automated tests, stdlib-only (runs anywhere) |
 | Innovation | 20% | Two-way kiosk framing rather than one-way translator; staff-side quick phrases; credit-exhausted state designed as a first-class UX, not an error page; honest-mock design |
 | Accessibility / UX | 15% | Captions never optional, aria-live, keyboard-complete, large-text, high contrast, mobile layout, confidence in plain language |
 | Demo | 10% | One screen tells the whole story; mock mode rehearses the UI for free; cached media means the live demo can't die on an expired URL |
@@ -257,7 +260,7 @@ accessibility markers).
    eligibility rules, required fields (repo link? write-up length?
    Deaf-community involvement statement?), and whether API credit is
    topped up for finalists. Check each against the page before submit.
-6. **Submit by 30 Dec** (closes 1 Jan 10:29 IST) — a day early, after a
+6. **Submit by 28 Dec** (closes 1 Jan 10:29 IST) — a day early, after a
    fresh-clone run: `DEMO_MODE=mock python3 server.py` + tests green.
 
 ## Layout
