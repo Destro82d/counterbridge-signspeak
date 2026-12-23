@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:15,000
+A Deaf customer. Hearing staff. Today the technology is a notepad, and staff can't reply in sign at all. CounterBridge closes both directions on one screen.
+
+2
+00:00:15,000 --> 00:00:55,000
+Sign-Speak confirmed sample clips aren't required, so this is our own labelled dummy data — never presented as a human signer. Staff read it, hear it, and the customer confirms the text before anyone acts on it. Nothing is audio-only.
+
+3
+00:00:55,000 --> 00:01:35,000
+Staff don't need to know sign. Quick phrases for what counters actually say — wording we measured and tuned — or type anything. The avatar signs it back, captioned.
+
+4
+00:01:35,000 --> 00:02:00,000
+Large text, full keyboard control, high contrast. The whole conversation stays visible, private to this browser session — either side can re-read it.
+
+5
+00:02:00,000 --> 00:02:20,000
+Built on the Sign-Speak API with credit guards so a public demo can't drain the account, and an honestly labelled mock mode — we never present fake signing as real.
+
+6
+00:02:20,000 --> 00:02:40,000
+CounterBridge is a bridge for everyday counter talk — not a replacement for a qualified interpreter. But for the coffee, the pharmacy, the ticket window: both directions, finally.

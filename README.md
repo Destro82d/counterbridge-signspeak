@@ -67,7 +67,23 @@ reply in sign. CounterBridge closes **both** directions on one kiosk
 screen: sign → text + speech for staff, typed text → signing avatar +
 captions for the customer, with quick phrases for the replies counters
 actually give ("Your order will be ready in five minutes", "Please show
-your receipt").
+your paper receipt").
+
+## Measured accuracy loop (honest scope)
+
+We generated avatar clips for the 10 staff quick phrases, translated them
+back, and compared text (`ACCURACY.md`): mean similarity **0.879 → 0.943**
+after rewording weak phrases (e.g. "Your total is on the screen" → "The
+price is on the screen", read back exactly). This measures phrase wording
+plus recognition roundtrip on avatar signing — **not** human-signer
+accuracy, and we never claim it does. Key finding: the API confidence
+number does **not** track correctness (wrong reads scored 0.93–0.99, an
+exact read scored 0.51), so CounterBridge never presents confidence as a
+correctness score. Instead the customer confirms the text on screen
+("That's right / Not right — sign again") before staff act on it, and
+context hint chips (coffee / pharmacy / payment / tickets) help the
+translator. Remaining known ambiguities (receipt→card, it→him) are caught
+by that confirm-back step, which is why it exists.
 
 ## Architecture
 
@@ -222,46 +238,34 @@ accessibility markers).
 
 | Criterion | Weight | Where CounterBridge earns it |
 |---|---|---|
-| Deaf-community impact | 30% | Real counter scenario, **both** directions closed; quick phrases from actual counter speech; conversation thread persists; honest interpreter disclaimer instead of overclaiming |
+| Deaf-community impact | 30% | Real counter scenario, **both** directions closed; quick phrases from actual counter speech, wording measured in `ACCURACY.md`; customer confirm-back before staff act; session-private thread; honest interpreter disclaimer instead of overclaiming |
 | Technical | 25% | Full async job lifecycle (create → poll with backoff → timeout), `/files` path for large video, presigned-URL proxy-cache with Range serving, SRT/VTT generation, rate limiting + daily cap, error taxonomy, mock mode, 30 automated tests, stdlib-only (runs anywhere) |
-| Innovation | 20% | Two-way kiosk framing rather than one-way translator; staff-side quick phrases; credit-exhausted state designed as a first-class UX, not an error page; honest-mock design |
+| Innovation | 20% | Two-way kiosk framing rather than one-way translator; staff-side quick phrases tuned by a measured roundtrip loop; confidence≠correctness finding turned into a confirm-back UX; credit-exhausted state as first-class UX; honest-mock design |
 | Accessibility / UX | 15% | Captions never optional, aria-live, keyboard-complete, large-text, high contrast, mobile layout, confidence in plain language |
-| Demo | 10% | One screen tells the whole story; mock mode rehearses the UI for free; cached media means the live demo can't die on an expired URL |
+| Demo | 10% | First screen has a 10-second judge path (tap phrase → Sign my reply, no camera); labelled dummy-data clips per sponsor guidance 2026-12-18; mock mode rehearses free; cached media means the live demo can't die on an expired URL |
 
-## What remains before submission
+## Status and what remains
 
-1. **Live tests (few, deliberate):** done once each on 2026-12-17 —
-   `logs/api_calls.jsonl` shows a completed generation, a `/files`
-   upload reaching ready, a completed translation, and a speech call.
-   Still unproven: WebM-from-MediaRecorder acceptance (MP4 is preferred
-   when the browser supports recording it) and, above all, translation
-   quality on genuine ASL (next item). Keep watching the log; rehearse
-   in mock mode.
-2. **Genuine ASL demo input — never fake signing.** The demo needs a real
-   signer: a Deaf signer, an ASL-fluent volunteer, or a licensed/public
-   ASL clip used with permission and credited. Do **not** mime, use
-   generated signing as "input", or present mock output as real. If no
-   genuine signer is available, say so in the submission and demo the
-   staff→avatar direction live plus the customer direction with a
-   credited public clip.
-3. **Hosting choice:** any host that runs Python 3.12 with HTTPS (camera
-   requirement) and a writable volume for `COUNTERBRIDGE_HOME`; set
-   `SIGN_SPEAK_API_KEY`, `HOST=0.0.0.0`, tight rate limits, and a daily
-   cap sized to the demo credit. Verify the host doesn't sleep mid-demo.
-4. **Demo video script outline (≤2 min):** (0:00) the problem — Deaf
-   customer, hearing staff, notepad; (0:15) customer signs a coffee
-   order → text + speech; (0:45) staff taps a quick phrase → avatar
-   signs it with captions; (1:15) conversation thread + large-text
-   toggle; (1:35) honesty close — bridge, not interpreter replacement;
-   mock/credit states mentioned in one line.
-5. **Submission form fields to verify on the hackathon page** (do not
-   assume): exact deadline/timezone, demo-video length/hosting rules,
-   whether a live hosted URL is required or optional, team-size and
-   eligibility rules, required fields (repo link? write-up length?
-   Deaf-community involvement statement?), and whether API credit is
-   topped up for finalists. Check each against the page before submit.
-6. **Submit by 28 Dec** (closes 1 Jan 10:29 IST) — a day early, after a
-   fresh-clone run: `DEMO_MODE=mock python3 server.py` + tests green.
+- **Live:** https://counterbridge-signspeak-production.up.railway.app/
+  (Railway, no card, live mode, real generation proven 23 Dec 2026;
+  `GET /api/health` reports build + mode and spends zero credit).
+  Prototype stays up through judging (1–5 Jan 2027).
+- **Demo input:** sponsor guidance (Ryan Hait-Campbell, 2026-12-18):
+  official sample clips are not provided to participants and are not
+  required; entry is unaffected. The demo therefore uses our own
+  fictional/dummy data — labelled avatar-signed test clips, labelled on
+  screen for the whole shot, never presented as a human signer. A
+  consenting genuine signer is an upgrade only if one is found; the
+  documentation sample-sentences folder is not used. Script:
+  `DEMO_SCRIPT.md` (≤2:45 target under the 3:00 cap).
+- **Still unproven, stated plainly:** translation quality on genuine
+  human ASL (the accuracy loop above is avatar roundtrip only), and
+  WebM-from-MediaRecorder acceptance on every browser (MP4 recording is
+  preferred when the browser supports it; upload works anywhere).
+- **Submit by 28 Dec** (hard deadline 1 Jan 2027 10:29 IST; entry is
+  final, no edits) after a fresh-clone mock run + tests green and the
+  demo video link tested in a private window. Field-by-field paste pack:
+  `SUBMISSION.md`.
 
 ## Layout
 
@@ -272,5 +276,7 @@ static/styles.css    # high-contrast two-column layout
 static/app.js        # camera, upload, panels, history (vanilla JS)
 tests/               # unittest suite (mock mode)
 data/  logs/  cache/ # runtime: history, API call log, cached media
-smoke/hello.mp3      # earlier verified TTS smoke test (kept)
+ACCURACY.md          # measured phrase roundtrip loop + confirm-back rationale
+DEMO_SCRIPT.md       # ≤2:45 demo video script, labelled dummy-data path
+SUBMISSION.md        # field-by-field paste pack for the entry form
 ```

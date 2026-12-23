@@ -380,6 +380,7 @@ class TestMockEndpointsJudgeProofing(MockServerCase):
         self.assertEqual(status, 200)
         self.assertEqual(data["mode"], "mock")
         self.assertFalse(data["upstream_checked"])  # health spends nothing
+        self.assertTrue(data["build"])  # live build marker for deploy proof
         self.assertIn("daily_jobs_used", data)
         self.assertIn("daily_speech_used", data)
         self.assertEqual(headers.get("Cache-Control"), "no-store")

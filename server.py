@@ -1190,7 +1190,8 @@ def make_handler(service):
                 # No upstream probe: health checks must never spend credit.
                 # credential names the route only, never any key material.
                 self._send_json(200, {
-                    "ok": True, "app": "CounterBridge", "version": "1.0",
+                    "ok": True, "app": "CounterBridge", "version": "1.1",
+                    "build": "2026-12-23-judge-audit",
                     "mock": config.mock,
                     "mode": "mock" if config.mock else "live",
                     "credential": ("mock" if config.mock else
