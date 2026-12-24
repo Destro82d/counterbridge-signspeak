@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CounterBridge tests — stdlib unittest only, mock mode, zero API calls.
 
-Run:  python3 -m unittest discover -s tests -v     (from ~/workspace/signspeak)
+Run:  python3 -m unittest discover -s tests -v     (from the repo root)
 """
 import base64
 import http.client
@@ -20,6 +20,15 @@ FAKE_WEBM = b"\x1a\x45\xdf\xa3" + b"\x00" * 64
 
 
 class TestPureHelpers(unittest.TestCase):
+    def test_credential_warning_fresh_clone(self):
+        live_no_key = server.Config({"mock": False, "api_key": ""})
+        self.assertIn("DEMO_MODE=mock",
+                      server.credential_warning(live_no_key))
+        self.assertIsNone(server.credential_warning(
+            server.Config({"mock": True, "api_key": ""})))
+        self.assertIsNone(server.credential_warning(
+            server.Config({"mock": False, "api_key": "test-key"})))
+
     def test_vtt_format_and_escaping(self):
         vtt = server.segments_to_vtt([
             {"start": 0, "end": 1.5, "text": "Hello --> there\nfriend"},

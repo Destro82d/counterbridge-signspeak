@@ -23,10 +23,15 @@ server file, three static files.
 **Mock run — no API key, no credit, works offline after clone:**
 
 ```bash
-cd signspeak
+git clone https://github.com/Destro82d/counterbridge-signspeak.git
+cd counterbridge-signspeak
 DEMO_MODE=mock python3 server.py
-# open http://127.0.0.1:8080
+# prints: CounterBridge [MOCK (no API calls)] listening on http://127.0.0.1:8080
+# then open http://127.0.0.1:8080
 ```
+
+Needs Python 3.12 (check `python3 --version`); nothing to install.
+The mock path below needs no key and no network after cloning.
 
 **What to click:**
 
@@ -46,8 +51,7 @@ DEMO_MODE=mock python3 server.py
 **Live run — real Sign-Speak calls, real credit:**
 
 ```bash
-SIGN_SPEAK_API_KEY=<your key> python3 server.py   # hosted / any machine
-python3 server.py                                  # this team's Muse VM only
+SIGN_SPEAK_API_KEY=<your key> python3 server.py
 # open http://127.0.0.1:8080  (camera needs localhost or HTTPS)
 ```
 
@@ -57,7 +61,7 @@ of 100 translation+generation jobs and 200 speech calls per UTC day,
 and one JSONL line per real API call in `logs/api_calls.jsonl`. If
 credit runs out, the UI shows a "Demo credit exhausted" banner with a
 fallback instruction instead of an error page. Tests:
-`python3 -m unittest discover -s tests -v` (30 tests, mock, zero calls).
+`python3 -m unittest discover -s tests -v` (31 tests, mock, zero calls).
 
 ## Why this problem
 
@@ -149,15 +153,15 @@ Key engineering choices:
 
 ## Run it
 
-```bash
-cd ~/workspace/signspeak
+From the repo root (`counterbridge-signspeak/` after cloning):
 
+```bash
 # UI testing / rehearsal — no API calls, no credit spent
 DEMO_MODE=mock python3 server.py
 # → http://127.0.0.1:8080
 
-# Live (local Muse VM: surrogate credential; hosted: env key)
-python3 server.py
+# Live (hosted: env key; plain `python3 server.py` without a key prints
+# a warning and live calls fail — use mock mode above instead)
 SIGN_SPEAK_API_KEY=... HOST=0.0.0.0 PORT=8080 python3 server.py
 ```
 
@@ -222,7 +226,7 @@ anywhere.
 python3 -m unittest discover -s tests -v
 ```
 
-30 tests, stdlib only, mock mode, zero API calls: rate-limiter window
+31 tests, stdlib only, mock mode, zero API calls: rate-limiter window
 behaviour, daily-cap persistence/corruption/peek, VTT/SRT generation and
 escaping, segment/confidence normalization, error mapping
 (402/429/auth/5xx, no upstream leak incl. failed-job messages),
@@ -239,7 +243,7 @@ accessibility markers).
 | Criterion | Weight | Where CounterBridge earns it |
 |---|---|---|
 | Deaf-community impact | 30% | Real counter scenario, **both** directions closed; quick phrases from actual counter speech, wording measured in `ACCURACY.md`; customer confirm-back before staff act; session-private thread; honest interpreter disclaimer instead of overclaiming |
-| Technical | 25% | Full async job lifecycle (create → poll with backoff → timeout), `/files` path for large video, presigned-URL proxy-cache with Range serving, SRT/VTT generation, rate limiting + daily cap, error taxonomy, mock mode, 30 automated tests, stdlib-only (runs anywhere) |
+| Technical | 25% | Full async job lifecycle (create → poll with backoff → timeout), `/files` path for large video, presigned-URL proxy-cache with Range serving, SRT/VTT generation, rate limiting + daily cap, error taxonomy, mock mode, 31 automated tests, stdlib-only (runs anywhere) |
 | Innovation | 20% | Two-way kiosk framing rather than one-way translator; staff-side quick phrases tuned by a measured roundtrip loop; confidence≠correctness finding turned into a confirm-back UX; credit-exhausted state as first-class UX; honest-mock design |
 | Accessibility / UX | 15% | Captions never optional, aria-live, keyboard-complete, large-text, high contrast, mobile layout, confidence in plain language |
 | Demo | 10% | First screen has a 10-second judge path (tap phrase → Sign my reply, no camera); labelled dummy-data clips per sponsor guidance 2026-12-18; mock mode rehearses free; cached media means the live demo can't die on an expired URL |
@@ -278,5 +282,7 @@ tests/               # unittest suite (mock mode)
 data/  logs/  cache/ # runtime: history, API call log, cached media
 ACCURACY.md          # measured phrase roundtrip loop + confirm-back rationale
 DEMO_SCRIPT.md       # ≤2:45 demo video script, labelled dummy-data path
+DEMO_FILMING_PACK.md # one-session filming checklist + YouTube paste copy
+DEMO_CAPTIONS.srt    # pre-timed captions for the demo narration
 SUBMISSION.md        # field-by-field paste pack for the entry form
 ```

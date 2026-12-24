@@ -1191,7 +1191,7 @@ def make_handler(service):
                 # credential names the route only, never any key material.
                 self._send_json(200, {
                     "ok": True, "app": "CounterBridge", "version": "1.1",
-                    "build": "2026-12-23-judge-audit",
+                    "build": "2026-12-24-fresh-clone",
                     "mock": config.mock,
                     "mode": "mock" if config.mock else "live",
                     "credential": ("mock" if config.mock else
@@ -1366,8 +1366,28 @@ def create_server(config=None):
     return httpd, service
 
 
+def credential_warning(config):
+    """Startup warning for a fresh clone run live with no key configured.
+
+    Without this, `python3 server.py` on a judge's machine looks healthy
+    (health says live) and only fails on the first click. Mock mode and
+    env-key live mode need no warning; the Muse VM surrogate route is
+    the one case where live-without-env-key still works, so the wording
+    names it instead of claiming failure.
+    """
+    if config.mock or config.api_key:
+        return None
+    return ("WARNING: live mode with no SIGN_SPEAK_API_KEY set. Live calls "
+            "will fail unless this machine has the team's surrogate "
+            "credential. For a zero-credit rehearsal restart with "
+            "DEMO_MODE=mock python3 server.py")
+
+
 def main():
     config = Config()
+    warning = credential_warning(config)
+    if warning:
+        print(warning, flush=True)
     httpd, _ = create_server(config)
     mode = "MOCK (no API calls)" if config.mock else "LIVE"
     print(f"CounterBridge [{mode}] listening on "
