@@ -61,7 +61,7 @@ of 100 translation+generation jobs and 200 speech calls per UTC day,
 and one JSONL line per real API call in `logs/api_calls.jsonl`. If
 credit runs out, the UI shows a "Demo credit exhausted" banner with a
 fallback instruction instead of an error page. Tests:
-`python3 -m unittest discover -s tests -v` (31 tests, mock, zero calls).
+`python3 -m unittest discover -s tests -v` (32 tests, mock, zero calls).
 
 ## Why this problem
 
@@ -226,7 +226,7 @@ anywhere.
 python3 -m unittest discover -s tests -v
 ```
 
-31 tests, stdlib only, mock mode, zero API calls: rate-limiter window
+32 tests, stdlib only, mock mode, zero API calls: rate-limiter window
 behaviour, daily-cap persistence/corruption/peek, VTT/SRT generation and
 escaping, segment/confidence normalization, error mapping
 (402/429/auth/5xx, no upstream leak incl. failed-job messages),
@@ -243,7 +243,7 @@ accessibility markers).
 | Criterion | Weight | Where CounterBridge earns it |
 |---|---|---|
 | Deaf-community impact | 30% | Real counter scenario, **both** directions closed; quick phrases from actual counter speech, wording measured in `ACCURACY.md`; customer confirm-back before staff act; session-private thread; honest interpreter disclaimer instead of overclaiming |
-| Technical | 25% | Full async job lifecycle (create → poll with backoff → timeout), `/files` path for large video, presigned-URL proxy-cache with Range serving, SRT/VTT generation, rate limiting + daily cap, error taxonomy, mock mode, 31 automated tests, stdlib-only (runs anywhere) |
+| Technical | 25% | Full async job lifecycle (create → poll with backoff → timeout), `/files` path for large video, presigned-URL proxy-cache with Range serving, SRT/VTT generation, rate limiting + daily cap, error taxonomy, mock mode, 32 automated tests, stdlib-only (runs anywhere) |
 | Innovation | 20% | Two-way kiosk framing rather than one-way translator; staff-side quick phrases tuned by a measured roundtrip loop; confidence≠correctness finding turned into a confirm-back UX; credit-exhausted state as first-class UX; honest-mock design |
 | Accessibility / UX | 15% | Captions never optional, aria-live, keyboard-complete, large-text, high contrast, mobile layout, confidence in plain language |
 | Demo | 10% | First screen has a 10-second judge path (tap phrase → Sign my reply, no camera); labelled dummy-data clips per sponsor guidance 2026-12-18; mock mode rehearses free; cached media means the live demo can't die on an expired URL |

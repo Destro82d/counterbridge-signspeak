@@ -1,3 +1,7 @@
+> **Superseded for filming (2026-12-25): follow DEMO_FILMING_PACK.md.**
+> This outline's shot timings, clip choice and narration predate the
+> dry-run audit; where they differ, the filming pack wins.
+
 # CounterBridge demo video script (≤3 min, YouTube/Vimeo public or unlisted)
 
 Rules check: ≤3 minutes, showing it working, no third-party copyrighted

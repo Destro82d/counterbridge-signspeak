@@ -1191,7 +1191,7 @@ def make_handler(service):
                 # credential names the route only, never any key material.
                 self._send_json(200, {
                     "ok": True, "app": "CounterBridge", "version": "1.1",
-                    "build": "2026-12-24-fresh-clone",
+                    "build": "2026-12-25-demo-dryrun",
                     "mock": config.mock,
                     "mode": "mock" if config.mock else "live",
                     "credential": ("mock" if config.mock else

@@ -1,23 +1,103 @@
 1
-00:00:00,000 --> 00:00:15,000
-A Deaf customer. Hearing staff. Today the technology is a notepad, and staff can't reply in sign at all. CounterBridge closes both directions on one screen.
+00:00:00,500 --> 00:00:02,300
+A Deaf customer.
 
 2
-00:00:15,000 --> 00:00:55,000
-Sign-Speak confirmed sample clips aren't required, so this is our own labelled dummy data — never presented as a human signer. Staff read it, hear it, and the customer confirms the text before anyone acts on it. Nothing is audio-only.
+00:00:02,800 --> 00:00:04,600
+Hearing staff.
 
 3
-00:00:55,000 --> 00:01:35,000
-Staff don't need to know sign. Quick phrases for what counters actually say — wording we measured and tuned — or type anything. The avatar signs it back, captioned.
+00:00:05,100 --> 00:00:08,700
+Today the technology is a notepad,
 
 4
-00:01:35,000 --> 00:02:00,000
-Large text, full keyboard control, high contrast. The whole conversation stays visible, private to this browser session — either side can re-read it.
+00:00:09,200 --> 00:00:12,800
+and staff can't reply in sign at all.
 
 5
-00:02:00,000 --> 00:02:20,000
-Built on the Sign-Speak API with credit guards so a public demo can't drain the account, and an honestly labelled mock mode — we never present fake signing as real.
+00:00:13,300 --> 00:00:16,500
+CounterBridge closes both directions on one screen.
 
 6
-00:02:20,000 --> 00:02:40,000
-CounterBridge is a bridge for everyday counter talk — not a replacement for a qualified interpreter. But for the coffee, the pharmacy, the ticket window: both directions, finally.
+00:00:20,000 --> 00:00:24,500
+Sign-Speak confirmed sample clips aren't required,
+
+7
+00:00:27,000 --> 00:00:31,500
+so this is our own labelled dummy data —
+
+8
+00:00:34,000 --> 00:00:37,200
+never presented as a human signer.
+
+9
+00:00:40,000 --> 00:00:45,000
+Staff read it, hear it, and the customer confirms the text
+
+10
+00:00:47,500 --> 00:00:50,200
+before anyone acts on it.
+
+11
+00:00:52,500 --> 00:00:54,300
+Nothing is audio-only.
+
+12
+00:00:57,000 --> 00:00:59,700
+Staff don't need to know sign.
+
+13
+00:01:03,000 --> 00:01:08,000
+Quick phrases for what counters actually say — wording we measured
+
+14
+00:01:10,500 --> 00:01:13,600
+and tuned — or type anything.
+
+15
+00:01:17,000 --> 00:01:20,100
+The avatar signs it back, captioned.
+
+16
+00:01:36,000 --> 00:01:39,600
+Large text, full keyboard control, high contrast.
+
+17
+00:01:42,500 --> 00:01:47,500
+The whole conversation stays visible, private to this browser session —
+
+18
+00:01:50,500 --> 00:01:53,200
+either side can re-read it.
+
+19
+00:02:00,500 --> 00:02:05,000
+Videos go to the Sign-Speak service for translation,
+
+20
+00:02:06,500 --> 00:02:10,000
+and the thread can be cleared at any time.
+
+21
+00:02:11,500 --> 00:02:15,100
+Credit guards and an honestly labelled mock mode
+
+22
+00:02:16,000 --> 00:02:18,700
+protect the public demo —
+
+23
+00:02:19,500 --> 00:02:22,600
+we never present fake signing as real.
+
+24
+00:02:24,000 --> 00:02:27,600
+CounterBridge is a bridge for everyday counter talk —
+
+25
+00:02:29,000 --> 00:02:32,200
+not a replacement for a qualified interpreter.
+
+26
+00:02:34,000 --> 00:02:39,500
+But for the coffee, the pharmacy, the ticket window: both directions, finally.

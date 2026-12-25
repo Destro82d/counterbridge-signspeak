@@ -437,5 +437,60 @@ class TestMockEndpointsJudgeProofing(MockServerCase):
         self.assertNotIn("error-live", html + js)  # no double announce
 
 
+class TestDemoFilmingPack(unittest.TestCase):
+    """Dry-run lock (2026-12-25): every click the filming pack tells
+    the user to make must exist, verbatim, on the live page, and the
+    caption SRT must carry exactly the pack's narration in short,
+    shiftable cues. A renamed button or phrase fails here, before
+    filming day, not during the take."""
+
+    def test_filming_pack_matches_live_ui_and_srt(self):
+        import re
+        root = Path(__file__).resolve().parent.parent
+        pack = (root / "DEMO_FILMING_PACK.md").read_text()
+        html = (root / "static" / "index.html").read_text()
+        script = (root / "DEMO_SCRIPT.md").read_text()
+        self.assertIn("Superseded for filming", script)
+        labels = [
+            "Try it in 10 seconds — no camera needed", "Large text",
+            "Clear conversation", "Upload video", "💊 Pharmacy",
+            "Translate my signing", "Customer said", "✓ That's right",
+            "✗ Not right — sign again", "Captions (timed text)",
+            "Please wait here. I will check for you.", "Sign my reply",
+            "Conversation",
+        ]
+        for label in labels:
+            self.assertIn(label, html, f"pack label missing from UI: {label}")
+            self.assertIn(label, pack, f"UI label missing from pack: {label}")
+        # executable-take guards found in the dry run
+        for phrase in ("incognito/private window",
+                       "do not press `Translate my signing`",
+                       "press play on the clip preview",
+                       "didn't\n   autoplay",
+                       "Scroll back to the top"):
+            self.assertIn(phrase, pack)
+        narration = re.findall(r"NARRATION: (.+)", pack)
+        self.assertEqual(len(narration), 6)
+        srt = (root / "DEMO_CAPTIONS.srt").read_text()
+        cues = re.findall(
+            r"(\d\d):(\d\d):(\d\d),(\d+) --> "
+            r"(\d\d):(\d\d):(\d\d),(\d+)\n(.+)", srt)
+        self.assertGreaterEqual(len(cues), 12)
+        spoken, prev_end = [], 0.0
+        for c in cues:
+            start = int(c[0]) * 3600 + int(c[1]) * 60 + int(c[2]) \
+                + int(c[3]) / 1000
+            end = int(c[4]) * 3600 + int(c[5]) * 60 + int(c[6]) \
+                + int(c[7]) / 1000
+            self.assertGreaterEqual(start, prev_end)  # no overlap
+            self.assertLessEqual(end - start, 8.0)    # shiftable cue
+            self.assertLessEqual(len(c[8].split()), 12)
+            spoken.append(c[8])
+            prev_end = end
+        self.assertLessEqual(prev_end, 165.0)  # inside the 2:45 target
+        norm = lambda s: re.sub(r"\s+", " ", s).strip()
+        self.assertEqual(norm(" ".join(spoken)), norm(" ".join(narration)))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
