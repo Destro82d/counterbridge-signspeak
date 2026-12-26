@@ -437,6 +437,31 @@ class TestMockEndpointsJudgeProofing(MockServerCase):
         self.assertNotIn("error-live", html + js)  # no double announce
 
 
+class TestJudgeTestClip(unittest.TestCase):
+    """2026-12-26: a judge with no camera/ASL must still be able to try
+    sign -> text. The labelled dummy clip ships in static/, is served
+    from the allowlist, and loading it spends no credit (only the
+    explicit Translate press calls the API)."""
+
+    def test_labelled_test_clip_ships_and_is_served(self):
+        root = Path(__file__).resolve().parent.parent
+        clip = root / "static" / "test-clip.mp4"
+        self.assertTrue(clip.is_file())
+        data = clip.read_bytes()
+        self.assertEqual(data[4:8], b"ftyp")  # real MP4, not a stub
+        self.assertLess(len(data), 1024 * 1024)  # stays repo-light
+        html = (root / "static" / "index.html").read_text()
+        js = (root / "static" / "app.js").read_text()
+        self.assertIn("Use labelled test clip", html)
+        self.assertIn("not a human signer", html)  # honest label in UI
+        self.assertIn('fetch("/test-clip.mp4")', js)
+        self.assertNotIn("/api/translate", js.split("test-clip-btn")[1]
+                         .split("/* ---------- translate")[0])
+        import server
+        self.assertEqual(server.STATIC_FILES["/test-clip.mp4"],
+                         ("test-clip.mp4", "video/mp4"))
+
+
 class TestDemoFilmingPack(unittest.TestCase):
     """Dry-run lock (2026-12-25): every click the filming pack tells
     the user to make must exist, verbatim, on the live page, and the

@@ -20,6 +20,9 @@ silently drift from the screen again.
       once to turn it off. Scroll to the `Conversation` heading; if
       old entries show, click `Clear conversation`. Scroll back to
       the top.
+- [ ] The customer panel now also shows a `Use labelled test clip`
+      button (judge path, added 26 Dec) — ignore it while filming;
+      shot 2 still uploads the file below exactly as rehearsed.
 - [ ] Have ready to upload: demo-assets/customer-medicine-labelled.mp4
       ("I need my medicine, please." — cleanest read-back, pharmacy
       framing; expected read-back "I need my medication, please.")

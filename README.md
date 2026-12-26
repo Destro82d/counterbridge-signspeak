@@ -38,8 +38,10 @@ The mock path below needs no key and no network after cloning.
 1. **Staff replies (right panel):** tap a quick phrase (e.g. under
    *Order & wait*), then press **Sign my reply**. In mock mode you get an
    honestly-labelled placeholder plus timed captions — never fake signing.
-2. **Customer signs (left panel):** upload any short MP4/WebM clip (or
-   start the camera on localhost/HTTPS, record, stop), then press
+2. **Customer signs (left panel):** press **Use labelled test clip**
+   (our avatar-signed dummy clip, label burned in — no camera or ASL
+   needed), or upload any short MP4/WebM clip, or start the camera on
+   localhost/HTTPS, record, stop; then press
    **Translate my signing**. Mock mode returns a `[MOCK]`-tagged result
    with captions, an SRT download, and a tone instead of fake speech.
 3. Toggle **Large text** (top right); watch both turns land in the
@@ -61,7 +63,7 @@ of 100 translation+generation jobs and 200 speech calls per UTC day,
 and one JSONL line per real API call in `logs/api_calls.jsonl`. If
 credit runs out, the UI shows a "Demo credit exhausted" banner with a
 fallback instruction instead of an error page. Tests:
-`python3 -m unittest discover -s tests -v` (32 tests, mock, zero calls).
+`python3 -m unittest discover -s tests -v` (33 tests, mock, zero calls).
 
 ## Why this problem
 
@@ -226,7 +228,7 @@ anywhere.
 python3 -m unittest discover -s tests -v
 ```
 
-32 tests, stdlib only, mock mode, zero API calls: rate-limiter window
+33 tests, stdlib only, mock mode, zero API calls: rate-limiter window
 behaviour, daily-cap persistence/corruption/peek, VTT/SRT generation and
 escaping, segment/confidence normalization, error mapping
 (402/429/auth/5xx, no upstream leak incl. failed-job messages),
@@ -243,10 +245,10 @@ accessibility markers).
 | Criterion | Weight | Where CounterBridge earns it |
 |---|---|---|
 | Deaf-community impact | 30% | Real counter scenario, **both** directions closed; quick phrases from actual counter speech, wording measured in `ACCURACY.md`; customer confirm-back before staff act; session-private thread; honest interpreter disclaimer instead of overclaiming |
-| Technical | 25% | Full async job lifecycle (create → poll with backoff → timeout), `/files` path for large video, presigned-URL proxy-cache with Range serving, SRT/VTT generation, rate limiting + daily cap, error taxonomy, mock mode, 32 automated tests, stdlib-only (runs anywhere) |
+| Technical | 25% | Full async job lifecycle (create → poll with backoff → timeout), `/files` path for large video, presigned-URL proxy-cache with Range serving, SRT/VTT generation, rate limiting + daily cap, error taxonomy, mock mode, 33 automated tests, stdlib-only (runs anywhere) |
 | Innovation | 20% | Two-way kiosk framing rather than one-way translator; staff-side quick phrases tuned by a measured roundtrip loop; confidence≠correctness finding turned into a confirm-back UX; credit-exhausted state as first-class UX; honest-mock design |
 | Accessibility / UX | 15% | Captions never optional, aria-live, keyboard-complete, large-text, high contrast, mobile layout, confidence in plain language |
-| Demo | 10% | First screen has a 10-second judge path (tap phrase → Sign my reply, no camera); labelled dummy-data clips per sponsor guidance 2026-12-18; mock mode rehearses free; cached media means the live demo can't die on an expired URL |
+| Demo | 10% | First screen has a 10-second judge path both directions, no camera/ASL needed (tap phrase → Sign my reply; Use labelled test clip → Translate my signing); labelled dummy data per sponsor guidance 2026-12-18; mock mode rehearses free; cached media means the live demo can't die on an expired URL |
 
 ## Status and what remains
 

@@ -1025,6 +1025,9 @@ STATIC_FILES = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
+    # Labelled dummy test clip (our own avatar generation, label burned
+    # in) so a judge with no camera/ASL can still try sign -> text.
+    "/test-clip.mp4": ("test-clip.mp4", "video/mp4"),
 }
 
 SECURITY_HEADERS = {
@@ -1191,7 +1194,7 @@ def make_handler(service):
                 # credential names the route only, never any key material.
                 self._send_json(200, {
                     "ok": True, "app": "CounterBridge", "version": "1.1",
-                    "build": "2026-12-25-demo-dryrun",
+                    "build": "2026-12-26-judge-test-clip",
                     "mock": config.mock,
                     "mode": "mock" if config.mock else "live",
                     "credential": ("mock" if config.mock else

@@ -273,6 +273,31 @@ $("upload-input").addEventListener("change", (e) => {
   setClip(file, file.type || inferred || "video/mp4");
 });
 
+/* Labelled dummy test clip: a judge with no camera and no ASL can still
+   exercise sign -> text. Loading it spends nothing; only the explicit
+   Translate press calls the API. The clip is our own avatar generation
+   with the dummy-data label burned in — never a human signer. */
+$("test-clip-btn").addEventListener("click", async () => {
+  const btn = $("test-clip-btn");
+  btn.disabled = true;
+  try {
+    const resp = await fetch("/test-clip.mp4");
+    if (!resp.ok) throw new Error("test clip unavailable");
+    const blob = await resp.blob();
+    $("translate-error").hidden = true;
+    setClip(blob, "video/mp4");
+    $("hint-input").value = "pharmacy counter, medicine pickup";
+    announce("Labelled test clip loaded. Press Translate my signing.");
+    $("translate-btn").focus();
+  } catch (e) {
+    showError($("translate-error"), {
+      message: "Could not load the test clip. Upload a video instead.",
+    });
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 /* ---------- translate ---------- */
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
